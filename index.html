@@ -309,11 +309,13 @@ try { if (localStorage.getItem('ratioV2') === '1:1') ratioIdx = 1; } catch (e) {
 function layoutStage() {
   const H = innerHeight, W = innerWidth;
   const safeBottom = Math.max(0, H - $('stage').getBoundingClientRect().bottom);  // 아래 안전 영역 높이
-  const minLight = H * 0.28;           // 조명판은 최소 화면 높이의 28%
   const ratio = RATIOS[ratioIdx].value;
+  // 카메라 화면은 항상 좌우를 꽉 채우고, 위에 남는 면적 전부가 조명판
   let w = W, h = W / ratio;
+  // 예외: 가로 화면처럼 세로가 모자라면 조절부가 들어갈 최소 높이(80px)만 남기고 폭을 줄임
+  const minLight = 80;
   const maxH = H - safeBottom - minLight - HOUSING;
-  if (h > maxH) { h = maxH; w = h * ratio; }   // 태블릿처럼 넓은 화면이면 폭을 줄임
+  if (h > maxH) { h = maxH; w = h * ratio; }
   const lightH = H - safeBottom - h - HOUSING;
   document.documentElement.style.setProperty('--light-h', lightH + 'px');
   const st = $('stage').style;
