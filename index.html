@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="셀카 라이트">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>셀카 라이트 카메라</title>
 <style>
   :root {
@@ -574,6 +579,11 @@ thumb.addEventListener('click', () => { if (lastUrl) review.style.display = 'fle
 $('closeReview').addEventListener('click', () => { reviewVideo.pause(); review.style.display = 'none'; });
 
 startCamera();
+
+/* 앱 설치용 서비스워커 (HTTPS에서만 동작) */
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
 </script>
 </body>
 </html>
