@@ -331,7 +331,13 @@ async function startCamera() {
   msg.style.display = 'flex';
   shutter.disabled = true;
   stopStream();
-  const videoOpt = { facingMode: 'user', width: { ideal: 1920 }, height: { ideal: 1080 } };
+  // 4:3으로 요청: 카메라 센서(4:3) 전체 화면을 받아 16:9보다 넓게 보임
+  const videoOpt = {
+    facingMode: 'user',
+    aspectRatio: { ideal: 4 / 3 },
+    width: { ideal: 1920 }, height: { ideal: 1440 },
+    frameRate: { ideal: 30 }           // 동영상이 끊기지 않도록
+  };
   try {
     let s, noMic = false;
     try {
@@ -347,6 +353,8 @@ async function startCamera() {
     if (mode === 'photo')              // 기다리는 사이 사진 모드로 바뀌었으면 마이크를 끔
       stream.getAudioTracks().forEach(t => { t.stop(); stream.removeTrack(t); });
     if (noMic) notify('마이크를 쓸 수 없어 소리 없이 녹화돼요');
+    await widestZoom(stream.getVideoTracks()[0], videoOpt);
+    if (my !== camSeq) return;         // 줌을 맞추는 사이 카메라를 다시 켰으면 이번 결과는 버림
     video.srcObject = stream;
     await video.play();
     msg.style.display = 'none';
@@ -365,6 +373,19 @@ async function startCamera() {
     $('retry').onclick = startCamera;
   }
 }
+/* 줌을 지원하는 기기면 가장 넓게(최소 줌) 맞춤. 지원하지 않으면 그냥 넘어감 */
+async function widestZoom(track, base) {
+  try {
+    const caps = track && track.getCapabilities ? track.getCapabilities() : {};
+    if (!caps.zoom) return;
+    const cur = track.getSettings().zoom;
+    // 기존 크기 제약(base)을 같이 넘겨야 해상도·비율이 바뀌지 않음
+    const { facingMode, ...size } = base;
+    if (cur == null || caps.zoom.min < cur)
+      await track.applyConstraints({ ...size, advanced: [{ zoom: caps.zoom.min }] });
+  } catch (e) {}
+}
+
 let noticeTimer = 0;
 function notify(text) {
   const n = $('notice');
