@@ -84,12 +84,12 @@
   }
   #warmth     { --track: linear-gradient(90deg, #f4f6ff, #fff0bf, #ffc93c); }
 
-  /* ---------- 아래쪽: 카메라 (화면 아래에 붙음, 크기는 비율에 따라 스크립트가 계산) ---------- */
+  /* ---------- 아래쪽: 카메라 (조명판 바로 아래, 크기는 비율에 따라 스크립트가 계산) ---------- */
   #stage {
     position: fixed; z-index: 1;
     top: calc(var(--light-h) + var(--housing));
-    left: 0; right: 0; bottom: env(safe-area-inset-bottom);
-    transition: top .25s ease;
+    left: 0; right: 0; height: 60vh;   /* 크기는 스크립트가 계산 */
+    transition: height .25s ease;
     background: #0b0b0c;
     overflow: hidden;
   }
@@ -97,7 +97,7 @@
   #msg {
     position: absolute; inset: 0;
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
-    padding: 28px 28px 140px; text-align: center;
+    padding: 28px 28px 60px; text-align: center;
     color: rgba(255,255,255,.8); font-size: 14px; line-height: 1.6;
   }
   #msg button {
@@ -280,7 +280,8 @@ applyLight();
 
 /* =========================================================
    화면 비율: 3:4(기본) ↔ 1:1
-   카메라 화면은 아래에 붙고, 그 위 남는 공간 전체가 조명판이 됨
+   3:4에서 카메라 아래 끝은 셔터 가운데, 그 위가 조명판.
+   1:1은 조명판 크기는 같고 아래 검은 영역이 올라와 화면이 정사각형이 됨
    ========================================================= */
 const RATIOS = [
   { label: '3:4', value: 3 / 4 },
@@ -292,18 +293,22 @@ try { if (localStorage.getItem('ratioV2') === '1:1') ratioIdx = 1; } catch (e) {
 
 function layoutStage() {
   const H = innerHeight, W = innerWidth;
-  const safeBottom = Math.max(0, H - $('stage').getBoundingClientRect().bottom);  // 아래 안전 영역 높이
-  const ratio = RATIOS[ratioIdx].value;
-  // 카메라 화면은 항상 좌우를 꽉 채우고, 위에 남는 면적 전부가 조명판
-  let w = W, h = W / ratio;
+  // 아래 검은 영역: 화면 맨 아래부터 셔터 가운데까지
+  const sr = $('shutter').getBoundingClientRect();
+  const barH = H - (sr.top + sr.height / 2);
+  // 3:4 기준으로 카메라 화면 위치를 정함: 좌우를 꽉 채우고 아래 끝이 셔터 가운데
+  let w = W, h34 = W * 4 / 3;
   // 예외: 가로 화면처럼 세로가 모자라면 조절부가 들어갈 최소 높이(80px)만 남기고 폭을 줄임
   const minLight = 80;
-  const maxH = H - safeBottom - minLight - HOUSING;
-  if (h > maxH) { h = maxH; w = h * ratio; }
-  const lightH = H - safeBottom - h - HOUSING;
+  const maxH = H - barH - minLight - HOUSING;
+  if (h34 > maxH) { h34 = maxH; w = h34 * 3 / 4; }
+  const lightH = H - barH - h34 - HOUSING;      // 조명판은 3:4·1:1 모두 같은 크기
   document.documentElement.style.setProperty('--light-h', lightH + 'px');
+  // 1:1이면 위 끝은 그대로 두고 아래 검은 영역이 올라와 정사각형이 됨
+  const h = w / RATIOS[ratioIdx].value;
   const st = $('stage').style;
   st.left = (W - w) / 2 + 'px'; st.width = w + 'px'; st.right = 'auto';
+  st.height = h + 'px'; st.bottom = 'auto';
   $('ratio').textContent = RATIOS[ratioIdx].label;
   $('ratio').setAttribute('aria-label', '화면 비율: ' + RATIOS[ratioIdx].label);
 }
