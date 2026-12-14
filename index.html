@@ -66,11 +66,11 @@
     color: var(--ink);
   }
 
-  /* 조명판 아래쪽: 피부·얼굴형 보정 (끔·약·중·강) — 유리 캡슐 하나에 두 묶음 */
+  /* 조명판 아래쪽: 피부·얼굴형 보정 — 유리 캡슐 하나에 슬라이더 두 개 */
   #fxbar {
     position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%);
-    height: 32px; padding: 0 4px 0 9px;
-    display: flex; align-items: center; gap: 8px; white-space: nowrap;
+    width: min(320px, 90%); height: 32px; padding: 0 10px;
+    display: flex; align-items: center; gap: 9px; white-space: nowrap;
     border-radius: 16px;
     background: rgba(255,255,255,.66);
     -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4);
@@ -79,36 +79,19 @@
     transition: opacity .2s;
   }
   #fxbar .sep { width: 1px; height: 16px; background: rgba(0,0,0,.1); flex: none; }
-  .seg { display: flex; align-items: center; gap: 6px; }
+  .seg { flex: 1; min-width: 0; display: flex; align-items: center; gap: 5px; }
   .seg .lbl { display: flex; align-items: center; flex: none; transition: opacity .2s; }
-  .seg .lbl svg { width: 16px; height: 16px; stroke: var(--ink); fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-  .seg.off .lbl { opacity: .42; }
-  /* 세그먼트: 흰 알약이 고른 칸으로 미끄러짐 */
-  .seg .track {
-    --i: 0;
-    position: relative; display: flex; padding: 2px; border-radius: 12px;
-    background: rgba(0,0,0,.065);
-    box-shadow: inset 0 1px 2px rgba(0,0,0,.06);
+  .seg .lbl svg { width: 16px; height: 16px; stroke: var(--ink); fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .seg.off .val { opacity: .42; }   /* 아이콘은 늘 선명하게, 0일 때는 숫자만 흐리게 */
+  .seg input { --p: 0%; --track: linear-gradient(90deg, rgba(28,28,30,.78) var(--p), rgba(0,0,0,.12) var(--p)); }
+  .seg .val {
+    flex: none; min-width: 18px; text-align: right;
+    font-size: 10px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink);
+    transition: opacity .2s;
   }
-  .seg .track::before {
-    content: ""; position: absolute; top: 2px; bottom: 2px; left: 2px; width: 24px;
-    border-radius: 10px; background: #fff;
-    box-shadow: 0 1px 3px rgba(0,0,0,.16), 0 0 0 .5px rgba(0,0,0,.05);
-    transform: translateX(calc(var(--i) * 24px));
-    transition: transform .25s cubic-bezier(.3,.7,.2,1);
-  }
-  .seg .track button {
-    position: relative; width: 24px; height: 20px;
-    font-size: 10px; font-weight: 600; color: rgba(0,0,0,.58);
-    transition: color .2s;
-  }
-  .seg .track button::after { content: ""; position: absolute; inset: -10px 0; }   /* 누르기 쉽게 위아래로 넓힘 */
-  .seg .track button[aria-pressed="true"] { color: var(--ink); font-weight: 700; }
-  @media (max-width: 360px) {           /* 좁은 휴대폰: 아이콘과 칸을 조금 줄임 */
-    #fxbar { gap: 6px; padding-left: 8px; }
+  @media (max-width: 360px) {           /* 좁은 휴대폰: 아이콘과 간격을 조금 줄임 */
+    #fxbar { gap: 7px; padding: 0 8px; }
     .seg .lbl svg { width: 14px; height: 14px; }
-    .seg .track::before { width: 21px; transform: translateX(calc(var(--i) * 21px)); }
-    .seg .track button { width: 21px; }
   }
 
   /* 슬라이더 */
@@ -236,17 +219,59 @@
   /* ---------- 결과 화면 ---------- */
   #review {
     position: fixed; inset: 0; z-index: 10; background: #000;
-    display: none; flex-direction: column; align-items: center; justify-content: center;
-    gap: 22px; padding: 24px;
+    display: none; flex-direction: column; align-items: stretch;
+    padding: env(safe-area-inset-top) 0 0;
   }
-  #review img, #review video { max-width: 100%; max-height: 74vh; }
-  #review .row { display: flex; gap: 10px; }
+  /* 찍은 사진·영상은 화면 폭을 꽉 채우고, 버튼은 아래쪽 띠에만 */
+  #review img, #review video { flex: 1; min-height: 0; width: 100%; height: 100%; object-fit: contain; }
+  #review .row {
+    flex: none; display: flex; justify-content: center; gap: 10px;
+    padding: 14px 16px calc(env(safe-area-inset-bottom) + 18px);
+  }
   #review button, #review a {
     min-width: 88px; padding: 11px 18px; border-radius: 999px; text-align: center;
     font-size: 14px; font-weight: 600; text-decoration: none;
     background: #fff; color: #000;
   }
   #review .ghost { background: rgba(255,255,255,.12); color: #fff; }
+
+  /* ---------- 카톡 등 앱 안 브라우저 안내 · 앱 설치 안내 ---------- */
+  #inapp {
+    position: fixed; inset: 0; z-index: 30; display: none;
+    align-items: center; justify-content: center; padding: 24px;
+    background: rgba(0,0,0,.55);
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  }
+  #inapp.show { display: flex; }
+  .sheet {
+    width: min(320px, 100%); padding: 22px 20px 18px; border-radius: 20px;
+    background: #fff; color: var(--ink); text-align: center;
+    box-shadow: 0 10px 40px rgba(0,0,0,.3);
+  }
+  .sheet h2 { margin: 0 0 8px; font-size: 17px; font-weight: 700; letter-spacing: -.02em; }
+  .sheet p { margin: 0 0 14px; font-size: 13px; line-height: 1.55; color: #48484a; }
+  .sheet ol { margin: 0 0 16px; padding: 12px 14px 12px 32px; border-radius: 12px; background: #f2f2f4; text-align: left; font-size: 13px; line-height: 1.7; }
+  .sheet .btn {
+    display: block; width: 100%; height: 44px; border-radius: 12px;
+    background: var(--ink); color: #fff; font-size: 15px; font-weight: 600;
+  }
+  .sheet .btn + .btn { margin-top: 8px; background: transparent; color: #6e6e73; font-weight: 500; }
+  .ico-share { width: 14px; height: 14px; vertical-align: -2px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  #install {
+    position: fixed; z-index: 4; left: 50%; transform: translateX(-50%);
+    top: calc(var(--light-h) + var(--housing) + 12px);   /* 카메라 화면 위쪽. 셔터를 누르면 사라져 알림·녹화 시간을 가리지 않음 */
+    width: min(330px, calc(100% - 24px));
+    display: none; align-items: center; gap: 10px; padding: 10px 8px 10px 12px;
+    border-radius: 16px; background: rgba(255,255,255,.94); color: var(--ink);
+    box-shadow: 0 6px 24px rgba(0,0,0,.25);
+  }
+  #install.show { display: flex; }
+  #install img { width: 36px; height: 36px; border-radius: 9px; flex: none; }
+  #install .txt { flex: 1; min-width: 0; font-size: 12px; line-height: 1.45; color: #3a3a3c; }
+  #install .txt b { display: block; font-size: 13px; color: var(--ink); }
+  #installBtn { flex: none; height: 32px; padding: 0 14px; border-radius: 16px; background: var(--ink); color: #fff; font-size: 13px; font-weight: 600; }
+  #installClose { flex: none; width: 28px; height: 28px; border-radius: 50%; color: #8e8e93; font-size: 18px; line-height: 28px; }
 </style>
 </head>
 <body class="mode-photo">
@@ -261,14 +286,16 @@
     </div>
   </div>
   <div id="fxbar">
-    <div class="seg" id="skinSeg" role="group" aria-label="피부 보정">
+    <div class="seg" id="skinSeg">
       <span class="lbl" title="피부 보정"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3.5l1.9 5.4 5.4 1.9-5.4 1.9L11 18.1l-1.9-5.4-5.4-1.9 5.4-1.9z"/><path d="M18.5 15.5v5M16 18h5"/></svg></span>
-      <div class="track"><button data-v="0" aria-label="피부 보정 끔">끔</button><button data-v="1" aria-label="피부 보정 약">약</button><button data-v="2" aria-label="피부 보정 중">중</button><button data-v="3" aria-label="피부 보정 강">강</button></div>
+      <input id="skin" type="range" min="0" max="100" value="67" aria-label="피부 보정 세기">
+      <span class="val" id="skinVal">67</span>
     </div>
     <span class="sep" aria-hidden="true"></span>
-    <div class="seg" id="slimSeg" role="group" aria-label="얼굴형 보정">
-      <span class="lbl" title="얼굴형 보정"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 8.5c0-2.9 2-5 4.5-5s4.5 2.1 4.5 5v2c0 4-2.3 8.5-4.5 8.5s-4.5-4.5-4.5-8.5z"/><path d="M1.8 13.5h3.4M3.9 12.1l1.4 1.4-1.4 1.4M22.2 13.5h-3.4M20.1 12.1l-1.4 1.4 1.4 1.4"/></svg></span>
-      <div class="track"><button data-v="0" aria-label="얼굴형 보정 끔">끔</button><button data-v="1" aria-label="얼굴형 보정 약">약</button><button data-v="2" aria-label="얼굴형 보정 중">중</button><button data-v="3" aria-label="얼굴형 보정 강">강</button></div>
+    <div class="seg" id="slimSeg">
+      <span class="lbl" title="얼굴형 보정"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 8.5c0-2.9 2-5 4.5-5s4.5 2.1 4.5 5v2c0 4-2.3 8.5-4.5 8.5s-4.5-4.5-4.5-8.5z"/><path d="M2.5 13h3M4.3 11.3 6 13l-1.7 1.7M21.5 13h-3M19.7 11.3 18 13l1.7 1.7"/></svg></span>
+      <input id="slim" type="range" min="0" max="100" value="0" aria-label="얼굴형 보정 세기">
+      <span class="val" id="slimVal">0</span>
     </div>
   </div>
 </div>
@@ -294,13 +321,34 @@
   <img id="reviewImg" alt="촬영한 사진">
   <video id="reviewVideo" controls playsinline style="display:none"></video>
   <div class="row">
-    <button class="ghost" id="closeReview">다시 찍기</button>
-    <a id="saveLink" download="selfie.jpg">저장</a>
+    <button class="ghost" id="closeReview">닫기</button>
+    <a id="saveLink" download="selfie.jpg" style="display:none">저장</a>
     <button id="shareBtn" style="display:none">공유</button>
   </div>
 </div>
 
 <canvas id="canvas" hidden></canvas>
+
+<!-- 카톡 등 앱 안 브라우저에서 열었을 때 -->
+<div id="inapp" role="dialog" aria-modal="true" aria-labelledby="inappTitle">
+  <div class="sheet">
+    <h2 id="inappTitle">Safari로 열어 주세요</h2>
+    <p id="inappText">카카오톡 안에서는 카메라와 앱 설치가 제대로 되지 않아요.</p>
+    <ol id="inappSteps">
+      <li>오른쪽 아래 <b>···</b> 또는 <svg class="ico-share" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11v9h12v-9"/></svg> 버튼을 누르고</li>
+      <li><b>Safari로 열기</b>를 골라 주세요</li>
+    </ol>
+    <button class="btn" id="inappOpen">Safari로 열기</button>
+    <button class="btn" id="inappStay">그냥 여기서 쓰기</button>
+  </div>
+</div>
+<!-- 앱 설치 안내 (Android Chrome: 설치 버튼 / iPhone Safari: 방법 안내) -->
+<div id="install" role="dialog" aria-label="앱 설치 안내">
+  <img src="icons/icon-192.png" alt="">
+  <div class="txt" id="installTxt"><b>홈 화면에 앱으로 설치</b>설치하면 주소창 없이 앱처럼 열려요</div>
+  <button id="installBtn">설치</button>
+  <button id="installClose" aria-label="닫기">×</button>
+</div>
 
 <script>
 const $ = id => document.getElementById(id);
@@ -456,6 +504,7 @@ async function widestZoom(track, base) {
 
 let noticeTimer = 0;
 function notify(text) {
+  $('install').classList.remove('show');   // 알림이 설치 카드에 가리지 않게
   const n = $('notice');
   n.textContent = text;
   n.classList.add('show');
@@ -504,22 +553,28 @@ document.querySelectorAll('#modes button').forEach(btn => btn.addEventListener('
    뷰티 보정 (WebGL)
    - 피부 보정: 피부색 영역만 골라, 눈·눈썹·입술 같은 경계는 지키면서 부드럽게 함
    - 얼굴형 보정: 얼굴 인식으로 턱선을 찾아 안쪽으로 살짝 당김
-   조절은 조명판 아래쪽의 작은 선택 칸에서: 끔 · 약 · 중 · 강
+   조절은 조명판 아래쪽의 슬라이더 두 개로: 0(끔) ~ 100
    ========================================================= */
 const fx = $('fx');
-const BEAUTY = [                       // 피부 보정 세기
-  { label: '끔', s: 0,    r: 0.008 },
-  { label: '약', s: 0.6,  r: 0.008 },
-  { label: '중', s: 0.8,  r: 0.012 },
-  { label: '강', s: 0.95, r: 0.017 },
-];
-const SLIM = [0, 0.004, 0.008, 0.012];   // 얼굴형 보정: 얼굴 폭 대비 턱선을 당기는 거리
-const LEVEL_NAMES = ['끔', '약', '중', '강'];
-let skinLv = 2, slimLv = 0;            // 처음: 피부 '중', 얼굴형 '끔'
+// 피부 보정 세기(0~100) → 섞는 정도(s)와 흐림 반경(r). 예전 약·중·강(33·67·100)과 같은 값을 지나도록 이어 붙임
+const SKIN_S = [[0, 0], [33, 0.6], [67, 0.8], [100, 0.95]];
+const SKIN_R = [[0, 0.008], [33, 0.008], [67, 0.012], [100, 0.017]];
+function lerpTable(t, v) {
+  for (let i = 1; i < t.length; i++) if (v <= t[i][0]) {
+    const [x0, y0] = t[i - 1], [x1, y1] = t[i];
+    return y0 + (y1 - y0) * (v - x0) / (x1 - x0);
+  }
+  return t[t.length - 1][1];
+}
+const SLIM_MAX = 0.017;                 // 얼굴형 보정 100일 때 턱선을 당기는 거리 (얼굴 폭 대비)
+let skinLv = 67, slimLv = 0;            // 0~100. 처음: 피부 67, 얼굴형 끔
 try {
-  const a = localStorage.getItem('skinLv'), b = localStorage.getItem('slimLv');
-  if (a !== null && /^[0-3]$/.test(a)) skinLv = +a;
-  if (b !== null && /^[0-3]$/.test(b)) slimLv = +b;
+  const a = localStorage.getItem('skinV'), b = localStorage.getItem('slimV');
+  const oa = localStorage.getItem('skinLv'), ob = localStorage.getItem('slimLv');   // 예전 끔·약·중·강(0~3) 설정
+  if (a !== null && /^\d{1,3}$/.test(a)) skinLv = Math.min(100, +a);
+  else if (oa !== null && /^[0-3]$/.test(oa)) skinLv = [0, 33, 67, 100][+oa];
+  if (b !== null && /^\d{1,3}$/.test(b)) slimLv = Math.min(100, +b);
+  else if (ob !== null && /^[0-3]$/.test(ob)) slimLv = [0, 33, 67, 100][+ob];
 } catch (e) {}
 
 const gl = fx.getContext('webgl', { preserveDrawingBuffer: true, antialias: false, premultipliedAlpha: false });
@@ -702,7 +757,7 @@ function slimUniforms(asp) {
       const [x, y] = f[i];
       let dx = (f[1][0] - x) * asp, dy = f[1][1] - y;            // 코끝 쪽 방향
       const len = Math.hypot(dx, dy) || 1; dx /= len; dy /= len;
-      const amt = SLIM[slimLv] * fw;
+      const amt = SLIM_MAX * slimLv / 100 * fw;
       cp.set([x, y, dx * amt / asp, dy * amt], n * 4);
       cr[n] = (0.3 * fw) ** 2;
       n++;
@@ -714,7 +769,7 @@ function slimUniforms(asp) {
 // 원본(src)을 보정해 fx 캔버스에 w×h로 그림
 function renderFx(src, sw, sh, w, h) {
   if (fx.width !== w || fx.height !== h) { fx.width = w; fx.height = h; }
-  const lv = BEAUTY[skinLv];
+  const lv = { s: lerpTable(SKIN_S, skinLv), r: lerpTable(SKIN_R, skinLv) };
   // 피부 보정 샘플 위치: 짧은 변 기준 반경 lv.r, 3겹 × 8방향 (겹마다 22.5°씩 비틂)
   const short = Math.min(sw, sh), offs = new Float32Array(TAPS * 2);
   for (let i = 0; i < TAPS; i++) {
@@ -765,33 +820,33 @@ function applyBeautyUI() {
   if (!beautyOn()) fxFresh = false;   // 다시 켤 때 예전 보정 화면이 비치지 않게
   document.body.classList.toggle('beauty-on', beautyOn() && fxFresh);
   $('fxbar').style.display = glReady ? '' : 'none';   // WebGL이 안 되면 조절 칸을 숨김
-  [['#skinSeg', skinLv], ['#slimSeg', slimLv]].forEach(([sel, lv]) => {
-    const seg = document.querySelector(sel);
-    seg.querySelectorAll('button').forEach(b =>
-      b.setAttribute('aria-pressed', +b.dataset.v === lv ? 'true' : 'false'));
-    seg.querySelector('.track').style.setProperty('--i', lv);   // 흰 알약 위치
-    seg.classList.toggle('off', lv === 0);
+  [['skin', skinLv], ['slim', slimLv]].forEach(([id, v]) => {
+    const el = $(id);
+    el.value = v;
+    el.style.setProperty('--p', v + '%');        // 채워진 부분
+    $(id + 'Val').textContent = v;
+    $(id + 'Seg').classList.toggle('off', v === 0);
   });
   lastFxTime = -1;
 }
-function setSlim(lv) {
-  slimLv = lv;
-  try { localStorage.setItem('slimLv', String(lv)); } catch (e) {}
+function setSlim(v) {
+  slimLv = v;
+  try { localStorage.setItem('slimV', String(v)); } catch (e) {}
   applyBeautyUI();
-  if (lv > 0 && !landmarker) {
+  if (v > 0 && !landmarker && !lmLoading) {
     notify('얼굴형 보정을 준비하는 중…');
     loadLandmarker()
-      .then(() => { if (slimLv > 0) notify('얼굴형 보정: ' + LEVEL_NAMES[slimLv]); })
-      .catch(() => { faces = []; setSlim(0); notify('얼굴형 보정을 불러오지 못했어요. 인터넷 연결을 확인해 주세요'); });
+      .then(() => { if (slimLv > 0) notify('얼굴형 보정 준비 완료'); })
+      .catch(() => { faces = []; const was = slimLv; setSlim(0); if (was > 0) notify('얼굴형 보정을 불러오지 못했어요. 인터넷 연결을 확인해 주세요'); });
   }
-  if (lv === 0) faces = [];
+  if (v === 0) faces = [];
 }
-document.querySelectorAll('#skinSeg button').forEach(b => b.addEventListener('click', () => {
-  skinLv = +b.dataset.v;
-  try { localStorage.setItem('skinLv', String(skinLv)); } catch (e) {}
+$('skin').addEventListener('input', e => {
+  skinLv = +e.target.value;
+  try { localStorage.setItem('skinV', String(skinLv)); } catch (_) {}
   applyBeautyUI();
-}));
-document.querySelectorAll('#slimSeg button').forEach(b => b.addEventListener('click', () => setSlim(+b.dataset.v)));
+});
+$('slim').addEventListener('input', e => setSlim(+e.target.value));
 applyBeautyUI();
 if (glReady && slimLv > 0) setSlim(slimLv);       // 지난번에 켜 두었으면 다시 불러옴
 
@@ -814,6 +869,8 @@ function drawFrame(ctx, r) {           // 미리보기와 같은 거울 방향�
 }
 
 shutter.addEventListener('click', () => {
+  $('install').classList.remove('show');
+  tookShot = true;
   if (!video.videoWidth) return;
   if (mode === 'photo') takePhoto();
   else if (recorder) stopRecording();
@@ -894,8 +951,12 @@ function stopRecording() {
 }
 
 /* =========================================================
-   결과 보기·저장·공유
+   찍은 결과: 결과 화면 없이 셔터 왼쪽 썸네일만 바꾸고 휴대폰에 바로 저장
+   - 앱 안에는 보관하지 않음 (마지막 한 장만 썸네일로 잠깐 들고 있음)
+   - 안드로이드·PC: 찍자마자 내려받기로 저장 (안드로이드는 갤러리 '다운로드'에 보임)
+   - 아이폰: 웹에서 자동 저장이 안 되므로, 썸네일을 누르면 공유 창 → '이미지 저장'
    ========================================================= */
+let lastFile = null;
 function showResult(blob, ext) {
   if (lastUrl) URL.revokeObjectURL(lastUrl);
   lastUrl = URL.createObjectURL(blob);
@@ -903,6 +964,7 @@ function showResult(blob, ext) {
   const name = 'selfie-' + new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19) + '.' + ext;
   saveLink.href = lastUrl;
   saveLink.download = name;
+  lastFile = new File([blob], name, { type: blob.type });
 
   reviewImg.style.display = isVideo ? 'none' : 'block';
   reviewVideo.style.display = isVideo ? 'block' : 'none';
@@ -915,17 +977,105 @@ function showResult(blob, ext) {
     thumb.src = lastUrl;
   }
   thumb.style.display = 'block';
+  thumb.animate([{ transform: 'scale(.6)', opacity: .3 }, { transform: 'scale(1)', opacity: 1 }], { duration: 220, easing: 'ease-out' });
 
-  const file = new File([blob], name, { type: blob.type });
-  shareBtn.style.display = (navigator.canShare && navigator.canShare({ files: [file] })) ? 'inline-block' : 'none';
-  shareBtn.onclick = () => navigator.share({ files: [file] }).catch(() => {});
+  const canShare = !!(navigator.canShare && navigator.canShare({ files: [lastFile] }));
+  shareBtn.style.display = canShare ? 'inline-block' : 'none';
+  shareBtn.textContent = IS_IOS ? '사진 앱에 저장' : '공유';
+  // 공유 창을 못 쓰는 아이폰(오래된 iOS)은 내려받기 버튼이라도 보여 줌
+  saveLink.style.display = (IS_IOS && !canShare) ? 'inline-block' : 'none';
 
-  review.style.display = 'flex';
+  if (!IS_IOS && document.hidden) {
+    // 다른 앱으로 나가서 녹화가 멈춘 경우: 이때는 브라우저가 내려받기를 막을 수 있어 직접 저장하게 함
+    saveLink.style.display = 'inline-block';
+    pendingHint = true;
+  } else if (!IS_IOS) {
+    saveLink.click();                    // 바로 휴대폰에 저장
+    notify(isVideo ? '동영상을 휴대폰에 저장했어요' : '사진을 휴대폰에 저장했어요');
+  } else if (!iosHintShown) {
+    iosHintShown = true;
+    notify('썸네일을 눌러 사진 앱에 저장하세요');
+  }
 }
+let iosHintShown = false, pendingHint = false;
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && pendingHint) { pendingHint = false; notify('녹화가 멈췄어요. 썸네일을 눌러 저장하세요'); }
+});
+shareBtn.addEventListener('click', () => { if (lastFile) navigator.share({ files: [lastFile] }).catch(() => {}); });
+// 썸네일: 마지막으로 찍은 것을 크게 보기 (아이폰은 여기서 사진 앱에 저장)
 thumb.addEventListener('click', () => { if (lastUrl) review.style.display = 'flex'; });
 $('closeReview').addEventListener('click', () => { reviewVideo.pause(); review.style.display = 'none'; });
 
-startCamera();
+/* ---------- 카톡 등 앱 안 브라우저 감지 → 일반 브라우저로 ---------- */
+const UA = navigator.userAgent;
+const IS_ANDROID = /Android/i.test(UA);
+const IS_IOS = /iPhone|iPad|iPod/i.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const IS_KAKAO = /KAKAOTALK/i.test(UA);
+const IN_APP = IS_KAKAO || /Instagram|FBAN|FBAV|FB_IAB|Line\/|NAVER\(inapp|DaumApps|everytimeApp|; wv\)/i.test(UA);
+const IS_STANDALONE = matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
+const PAGE_URL = location.href.split('#')[0];
+
+function openOutside() {
+  if (IS_ANDROID) {
+    // Chrome으로 바로 열기 (Chrome이 없으면 카톡의 외부 브라우저 열기로)
+    location.href = 'intent://' + PAGE_URL.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;end';
+    if (IS_KAKAO) setTimeout(() => { if (!document.hidden) location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(PAGE_URL); }, 1500);
+  } else if (IS_KAKAO) {
+    location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(PAGE_URL);   // 아이폰 카톡: Safari로 열림
+  }
+}
+let skipCamera = false;
+if (IN_APP && !IS_STANDALONE) {
+  skipCamera = true;                     // 앱 안 브라우저에서는 카메라 권한부터 묻지 않음
+  if (IS_ANDROID) {
+    $('inappTitle').textContent = 'Chrome으로 여는 중…';
+    $('inappText').textContent = '앱 안 브라우저에서는 카메라와 앱 설치가 제대로 되지 않아 Chrome으로 옮겨요.';
+    $('inappSteps').innerHTML = '<li>자동으로 넘어가지 않으면 오른쪽 위나 아래의 <b>⋮</b> 메뉴를 누르고</li><li><b>다른 브라우저로 열기</b>를 골라 주세요</li>';
+    $('inappOpen').textContent = 'Chrome으로 열기';
+  } else if (!IS_KAKAO) {
+    $('inappText').textContent = '앱 안 브라우저에서는 카메라와 앱 설치가 제대로 되지 않아요.';
+    $('inappOpen').style.display = 'none';      // 카톡이 아니면 Safari로 바로 여는 방법이 없음
+  }
+  $('inapp').classList.add('show');
+  $('inappOpen').addEventListener('click', openOutside);
+  $('inappStay').addEventListener('click', () => { $('inapp').classList.remove('show'); startCamera(); });
+  if (IS_ANDROID) openOutside();
+}
+
+/* ---------- 앱 설치 안내 ---------- */
+const INSTALL_KEY = 'installHideUntil';
+function installHidden() {
+  try { return Date.now() < +(localStorage.getItem(INSTALL_KEY) || 0); } catch (e) { return false; }
+}
+function hideInstall(days) {
+  $('install').classList.remove('show');
+  try { localStorage.setItem(INSTALL_KEY, String(Date.now() + days * 864e5)); } catch (e) {}
+}
+$('installClose').addEventListener('click', () => hideInstall(7));   // 닫으면 7일 동안 안 띄움
+let installEvt = null, tookShot = false;   // 한 번 찍은 뒤에는 설치 카드를 다시 띄우지 않음
+// Android Chrome 등: 브라우저가 설치 가능하다고 알려 주면 설치 카드
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  installEvt = e;
+  if (!IN_APP && !IS_STANDALONE && !installHidden() && !tookShot) $('install').classList.add('show');
+});
+$('installBtn').addEventListener('click', async () => {
+  if (!installEvt) return;
+  installEvt.prompt();
+  const r = await installEvt.userChoice.catch(() => null);
+  installEvt = null;
+  hideInstall(r && r.outcome === 'accepted' ? 3650 : 7);
+});
+window.addEventListener('appinstalled', () => hideInstall(3650));
+// iPhone Safari: 자동 설치 창이 없으므로 방법을 알려 줌
+const IS_IOS_SAFARI = IS_IOS && /Safari/i.test(UA) && !/CriOS|FxiOS|EdgiOS|OPiOS/i.test(UA) && !IN_APP;
+if (IS_IOS_SAFARI && !IS_STANDALONE && !installHidden()) {
+  $('installTxt').innerHTML = '<b>홈 화면에 앱으로 추가</b><svg class="ico-share" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11v9h12v-9"/></svg> 공유(또는 ···) → <b style="display:inline">홈 화면에 추가</b>';
+  $('installBtn').style.display = 'none';
+  setTimeout(() => { if (!tookShot) $('install').classList.add('show'); }, 1500);
+}
+
+if (!skipCamera) startCamera();
 
 /* 앱 설치용 서비스워커 (HTTPS에서만 동작) */
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
